@@ -4,9 +4,5 @@ Cada área de desenvolvimento possui características próprias disponíveis nos
 
 * Processo de Análise Pedagógica e Tecnica de um Software
 * Processo de Desenvolvimento de scripts de geracao da Distro
-* Processo para inclusao de um software nao listado nos pacotes oficiais Debian
+* Processo para inclusão de um software não listado nos pacotes oficiais Debian
 
-
-#Iteracoes:
-
-O desenvolvimento é dividido em Iteracoes (Sprints) onde cada uma destas pode gerar uma nova versao do Pandorga ou nao. A cada Sprint sera definido o 
