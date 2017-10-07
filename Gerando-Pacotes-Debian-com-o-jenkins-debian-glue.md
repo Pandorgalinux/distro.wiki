@@ -95,3 +95,9 @@ Agora que os pacotes e o repositório estão assinados, é preciso enviar a chav
 `gpg2 --keyserver keyring.debian.org --send-keys B0EDC6B772BBE2F4`
 
 Pronto. Porém o servidor atualiza seu banco de dados quase que mensalmente, até lá é preciso ter paciência...
+
+Enquanto isso, você pode adicionar a chave pública manualmente:
+
+`apt-key add public.key`
+
+public.key é o arquivo exportado no passo 1.2
