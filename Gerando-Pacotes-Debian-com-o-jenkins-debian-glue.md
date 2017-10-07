@@ -11,7 +11,7 @@ Os pacotes usados no live-wrapper precisam ser assinados e estarem em repositór
  - Criar uma assinatura digital utilizando o gnuPG2
  - Exportar a assinatura 
  - Importar a assinatura no servidor que irá gerar o pacote
- - Assinar o pacote utilizando o dedsign
+ - Configurar o jenkins-debian-glue para usar assinaturas digital
  - Enviar a assinatura à um servidor público, no nosso caso o do Debian 
 
 1.1 Criando uma assinatura digital com o gnuPG2
@@ -58,13 +58,40 @@ Agora vamos exportar a chave privada:
 
 Pronto, temos a assinatura e exportamos as chaves 👍 
 
-Para testar, você pode assinar um arquivo de teste:
-`# echo "Este é meu arquivo assinado" > teste.txt
-$ gpg2 --sign-with B0EDC6B772BBE2F4 --sign teste.txt`
-
 1.3 Opcional: Importando a chave privada no servidor que irá gerar o pacote Debian
 
 Caso o computador ou usuário que irá gerar os pacotes não seja o mesmo que você criou a assinatura, deve-se importar a chave privada. Mas cuidado para não expor sua assinatura à outras pessoas.
 
 Envie a chave privada ao servidor e depois importe-a:
 `$ gpg2 --import secret.key`
+
+1.4 Configurando o jenkins-debian-glue para assinar os pacotes Debian
+
+Para configurar o plugin do jenkins-debian-glue, basta editar o arquivo /etc/jenkins/debian_glue e adicionar a opcao a seguir:
+
+`KEY_ID=B0EDC6B772BBE2F4`
+
+Isto fará com que o jenkins use esta chave para assinar os pacotes e também o repositório Debian.
+
+OBS: Pode ser que o plugin não encontre a chave privada, como alternativa, adicione do link simbólico no diretório de instalação do jenkins para o Home do usuário que roda o Jenkins (neste exemplo o "jenkins"):
+
+`# ln -s  /home/jenkins/.gnupg/ /opt/jenkins/.gnupg`
+
+No logs do Jenkins é possível encontrar informacoes sobre a assinatura:
+
+`
++ '[' -n B0EDC6B772BBE2F4 ']'
++ echo '*** Found environment variable KEY_ID, set to B0EDC6B772BBE2F4, signing source package ***'
+*** Found environment variable KEY_ID, set to B0EDC6B772BBE2F4, signing source package ***
+++ which debsign
++ '[' -x /usr/bin/debsign ']'
++ debsign -kB0EDC6B772BBE2F4 ../pandorga-base_6.0.1+0~20171007132217.8~1.gbpacd931_source.changes
+ signfile dsc ../pandorga-base_6.0.1+0~20171007132217.8~1.gbpacd931.dsc B0EDC6B772BBE2F4`
+
+1.5 Enviando a chave ao servidor público do Debian
+
+Agora que os pacotes e o repositório estão assinados, é preciso enviar a chave ao servidor de chaves públicas do Debian para que o APT reconheça e aceite sua chave.
+
+`gpg2 --keyserver keyring.debian.org --send-keys B0EDC6B772BBE2F4`
+
+Pronto. Porém o servidor atualiza seu banco de dados quase que mensalmente, até lá é preciso ter paciência...
