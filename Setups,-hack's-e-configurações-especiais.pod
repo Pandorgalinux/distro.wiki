@@ -11,8 +11,11 @@ vim /etc/sudoers
 e conter as seguintes permissões:
 C<
 jenkins    ALL = NOPASSWD: /opt/pandorga/distro/bin/gerarLive
+
 jenkins    ALL = NOPASSWD: /opt/pandorga/distro/bin/clean
+
 jenkins    ALL = NOPASSWD: /usr/sbin/cowbuilder, /usr/sbin/chroot
+
 Defaults env_keep+="DEB_* DIST ARCH"
 >
 
