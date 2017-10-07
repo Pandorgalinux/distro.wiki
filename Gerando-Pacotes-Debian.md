@@ -56,3 +56,15 @@ Agora vamos exportar a chave privada:
 
 `# gpg2 --export-secret-key B0EDC6B772BBE2F4 > secret.key`
 
+Pronto, temos a assinatura e exportamos as chaves 👍 
+
+Para testar, você pode assinar um arquivo de teste:
+`# echo "Este é meu arquivo assinado" > teste.txt
+$ gpg2 --sign-with B0EDC6B772BBE2F4 --sign teste.txt`
+
+1.3 Opcional: Importando a chave privada no servidor que irá gerar o pacote Debian
+
+Caso o computador ou usuário que irá gerar os pacotes não seja o mesmo que você criou a assinatura, deve-se importar a chave privada. Mas cuidado para não expor sua assinatura à outras pessoas.
+
+Envie a chave privada ao servidor e depois importe-a:
+`$ gpg2 --import secret.key`
