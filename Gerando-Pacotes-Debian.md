@@ -1,0 +1,58 @@
+1. Assinando Pacotes
+
+O que é uma Assinatura Digital:
+Ao criar uma assinatura digital, é possível assinar digitalmente um arquivo, E-mail ou mensagem de forma que, caso ela seja alterada, este não poderá ser mais verificado. Isto garante a integridade da mensagem, mas neste caso, não sua criptografia.
+
+Ao criar uma assinatura, um chave privada e uma pública serão criadas. Com a chave privada, assina-se os arquivos, e com a chave pública, pode-se verificar se o arquivo é mesmo íntegro ou foi alterado. A chave privada deve ser guardada de forma que somente a pessoa que a criou possa usa-la. Normalmente, ela deve ser protegida por senha para aumentar sua segurança. Já a chave pública deve ser disponibilizada para quem deseja verificar a integridade do arquivo. Existem servidores públicos de chaves como o [Debian Public Key Server](https://keyring.debian.org/) que vamos usar mais tarde.
+
+"As chaves públicas e privadas são armazenadas nos arquivos pubring.gpg e secring.gpg respectivamente, dentro do subdiretório ~/.gnupg de sua pasta pessoal ($HOME). Convém tirar um cópia de segurança desses arquivos, para isso basta copiar os arquivos citados acima em uma mídia segura (pen-drive, CD-ROM, etc)." [GnuPG Ubuntu Wiki](http://wiki.ubuntu-br.org/GnuPG)
+
+Os pacotes usados no live-wrapper precisam ser assinados e estarem em repositórios também assinados com assinaturas públicas. Os seguintes passos serão necessários para criar o pacote Debian:
+ - Criar uma assinatura digital utilizando o gnuPG2
+ - Exportar a assinatura 
+ - Importar a assinatura no servidor que irá gerar o pacote
+ - Assinar o pacote utilizando o dedsign
+ - Enviar a assinatura à um servidor público, no nosso caso o do Debian 
+
+1.1 Criando uma assinatura digital com o gnuPG2
+
+Para esta etapa, você ter instalado o gpg2:
+`# apt-get install gnupg2`
+
+Para criar uma nova assinatura, usa-se o seguinte comando:
+`# gpg2 --gen-key`
+
+Será perguntado seu nome e endereço de e-mail como no exemplo a seguir:
+`Nome completo: Pandorga GNU/Linux Team <enter>
+Endereço de correio eletrônico: pandorga@pandorgalinux.com.br <enter>
+Comentário: <enter>
+Você selecionou este identificador de usuário:
+    "Pandorga GNU/Linux Team <pandorga@pandorgalinux.com.br>"
+
+Muda (N)ome, (C)omentário, (E)ndereço ou (O)k/(S)air? O <enter>`
+
+Por fim sua chave será criada e importada para seu usuário. 
+Vamos verificar:
+
+`# gpg2 --list-keys --keyid-format LONG`
+
+`pub   rsa2048/B0EDC6B772BBE2F4 2017-10-07 [SC] [expira: 2019-10-07]
+      E105B3A88F88C7B191DDBFCBB0EDC6B772BBE2F4
+uid              [ ultimativ ] Pandorga GNU/Linux Team <Pandorga@pandorgalinux.com.br>
+sub   rsa2048/354B092B43DD53CF 2017-10-07 [E] [expira: 2019-10-07]`
+
+OBS: No Debian, temos que usar o parâmetro --keyid-format LONG para exibir o número da chave. Esta será importante na hora de exporta-la ou gerar o pacote assinado.
+
+1.2. Exportando a assinatura digital
+
+Vamos exportar a assinatura como back-up e também para enviar ao servidor de Debian.
+Primeiro vamos exportar a chave pública:
+
+`# gpg2 --export B0EDC6B772BBE2F4 > public.key`
+
+Note que o ID da chave "B0EDC6B772BBE2F4" foi mostrado no comando anterior, você deve usar o ID gerado em sua chave.
+
+Agora vamos exportar a chave privada:
+
+`# gpg2 --export-secret-key B0EDC6B772BBE2F4 > secret.key`
+
